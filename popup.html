@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site Restyle</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="popup">
+<main id="unavailable" hidden>
+  <h1>Can't restyle this page</h1>
+  <p>Browser pages and the extension store are off limits. Open a normal website and try again.</p>
+</main>
+<main id="editor" hidden>
+  <div class="scope" role="group" aria-label="What to restyle">
+    <button type="button" id="scope-site" aria-pressed="true">This site</button>
+    <button type="button" id="scope-all" aria-pressed="false">All sites</button>
+  </div>
+  <header>
+    <h1 id="site"></h1>
+    <label class="switch"><input type="checkbox" id="enabled"><span>On</span></label>
+  </header>
+  <p id="note"></p>
+  <section>
+    <label class="field"><span>Dark mode</span><select id="dark">
+      <option value="off">Off</option>
+      <option value="on">On, skip dark sites</option>
+      <option value="system">Match my computer</option>
+      <option value="flip">Always flip</option>
+    </select></label>
+    <div id="presets" class="chips" role="group" aria-label="Quick looks"></div>
+    <details id="fine">
+      <summary>Fine-tune colors</summary>
+    <label class="slider"><span>Brightness</span><input type="range" id="brightness" step="5"><output></output></label>
+    <label class="slider"><span>Contrast</span><input type="range" id="contrast" step="5"><output></output></label>
+    <label class="slider"><span>Color</span><input type="range" id="saturation" step="5"><output></output></label>
+    <label class="slider"><span>Tint</span><input type="range" id="hue" step="5"><output></output></label>
+    <label class="slider"><span>Warmth</span><input type="range" id="warmth" step="5"><output></output></label>
+    </details>
+  </section>
+  <section>
+    <label class="field"><span>Font</span><input type="text" id="font" list="fonts" placeholder="Site's own font" autocomplete="off" spellcheck="false"></label>
+    <datalist id="fonts">
+      <option value="system-ui"><option value="serif"><option value="monospace"><option value="Georgia"><option value="Verdana"><option value="Arial"><option value="Times New Roman"><option value="Comic Sans MS">
+    </datalist>
+    <label class="field"><span>Letters</span><select id="textCase">
+      <option value="none">As the site has them</option>
+      <option value="lowercase">all lowercase</option>
+      <option value="uppercase">ALL CAPITALS</option>
+      <option value="capitalize">Capitalize Each Word</option>
+    </select></label>
+  </section>
+  <section class="site-only">
+    <button id="pick" type="button">Hide something on this page</button>
+    <ul id="zaps"></ul>
+  </section>
+  <details id="advanced">
+    <summary>Custom CSS</summary>
+    <textarea id="css" rows="6" spellcheck="false" aria-label="Custom CSS" placeholder="h1 { color: teal; }"></textarea>
+  </details>
+  <details id="share">
+    <summary>Share this look</summary>
+    <button id="copy" type="button" class="quiet">Copy code</button>
+    <form id="paste"><input type="text" id="code" aria-label="Paste a code" placeholder="Paste a code" autocomplete="off" spellcheck="false"><button class="quiet">Apply</button></form>
+    <p id="share-note" role="status"></p>
+  </details>
+  <footer>
+    <label class="check site-only"><input type="checkbox" id="subdomains"><span>Include subdomains</span></label>
+    <button id="reset" type="button" class="quiet">Reset site</button>
+  </footer>
+  <button id="manage" type="button" class="link">Manage and back up all sites</button>
+</main>
+<script src="lib.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

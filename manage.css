@@ -1,0 +1,10 @@
+main { max-width: 720px; margin: 0 auto; padding: 40px 20px; }
+h1 { font-size: 24px; }
+header { flex-wrap: wrap; }
+.actions { display: flex; gap: 8px; }
+ul { max-height: none; margin-top: 20px; border-top: 1px solid var(--line); }
+li { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.who { flex: 1; min-width: 0; }
+.who strong { display: block; overflow-wrap: anywhere; font-weight: 600; }
+.who span { color: var(--soft); overflow-wrap: anywhere; }
+#status:empty { display: none; }

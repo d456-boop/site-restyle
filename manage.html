@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Site Restyle: your sites</title>
+<link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="manage.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Your restyled sites</h1>
+    <div class="actions">
+      <button id="export" type="button" class="quiet">Save a backup</button>
+      <button id="import" type="button" class="quiet">Restore a backup</button>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+  <p id="status" role="status"></p>
+  <p id="empty" hidden>Nothing here yet. Open a website and click the Site Restyle icon to change how it looks.</p>
+  <ul id="sites"></ul>
+</main>
+<script src="lib.js"></script>
+<script src="manage.js"></script>
+</body>
+</html>
