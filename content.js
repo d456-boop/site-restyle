@@ -102,6 +102,7 @@
   const watch = () => {
     const recheck = () => {
       if (!current) return;
+      if (Object.values(sheets).some((sheet) => sheet && !sheet.isConnected)) apply();
       const dark = looksDark();
       if (dark === siteIsDark) return markBlank();
       siteIsDark = dark;
@@ -115,13 +116,16 @@
     };
     const observer = new MutationObserver(soon);
     const attributeFilter = ["class", "style", "data-theme", "data-color-mode", "data-bs-theme", "data-mode", "theme", "dark"];
-    observer.observe(root, { attributes: true, attributeFilter });
+    observer.observe(root, { attributes: true, attributeFilter, childList: true });
     if (document.body) observer.observe(document.body, { attributes: true, attributeFilter });
     recheck();
     setTimeout(recheck, 1500);
   };
 
-  const updateZaps = async (change) => {
+  let zapQueue = Promise.resolve();
+  const updateZaps = (change) => (zapQueue = zapQueue.catch(() => {}).then(() => writeZaps(change)));
+
+  const writeZaps = async (change) => {
     const stored = await chrome.storage.local.get(keys);
     const key = pick(host, stored) ?? siteKey(host);
     const site = normalise(stored[PREFIX + key]);

@@ -1,4 +1,4 @@
-const { PREFIX, ALL, RANGES, TONES, PRESETS, candidates, pick, siteKey, normalise, isDefault, preset, encode, decode, describe } = globalThis.Restyle;
+const { PREFIX, ALL, RANGES, TONES, PRESETS, candidates, pick, siteKey, normalise, isDefault, preset, encode, decode, describe, effective, inherited, choose } = globalThis.Restyle;
 const $ = (id) => document.getElementById(id);
 const sliders = TONES;
 const selects = ["dark", "textCase"];
@@ -15,34 +15,36 @@ const save = () => {
 };
 
 const change = (patch) => {
-  site = { ...site, ...patch };
+  site = everywhere ? { ...site, ...patch } : choose(other, site, patch);
   render();
   return save();
 };
 
 const render = () => {
+  const shown = everywhere ? site : effective(other, site);
+  const added = everywhere ? "" : describe(inherited(other, site));
   $("site").textContent = everywhere ? "All sites" : key;
   $("scope-site").setAttribute("aria-pressed", String(!everywhere));
   $("scope-all").setAttribute("aria-pressed", String(everywhere));
   for (const el of document.querySelectorAll(".site-only")) el.hidden = everywhere;
   $("note").textContent = everywhere
     ? "Used on every site. A site's own settings win."
-    : !isDefault(other) && other.enabled
-      ? `All sites also adds: ${describe(other)}.`
+    : added !== "No changes"
+      ? `From All sites: ${added}.`
       : "";
   $("reset").textContent = everywhere ? "Reset all sites style" : "Reset site";
   $("editor").classList.toggle("off", !site.enabled);
   for (const id of ["enabled", "subdomains"]) $(id).checked = site[id];
   for (const id of sliders) {
-    $(id).value = site[id];
-    $(id).nextElementSibling.textContent = id === "hue" ? `${site[id]}°` : `${site[id]}%`;
+    $(id).value = shown[id];
+    $(id).nextElementSibling.textContent = id === "hue" ? `${shown[id]}°` : `${shown[id]}%`;
   }
-  for (const id of selects) $(id).value = site[id];
+  for (const id of selects) $(id).value = shown[id];
   for (const button of $("presets").children) {
     const look = preset(button.textContent);
-    button.setAttribute("aria-pressed", String(TONES.every((tone) => site[tone] === look[tone])));
+    button.setAttribute("aria-pressed", String(TONES.every((tone) => shown[tone] === look[tone])));
   }
-  for (const id of ["font", "css"]) if (document.activeElement !== $(id)) $(id).value = site[id];
+  for (const id of ["font", "css"]) if (document.activeElement !== $(id)) $(id).value = shown[id];
   $("reset").disabled = isDefault(site);
   $("zaps").replaceChildren(
     ...site.zaps.map((zap) => {
@@ -70,10 +72,11 @@ const load = async () => {
   const mine = normalise(stored[PREFIX + key]);
   const all = normalise(stored[ALL]);
   [site, other] = everywhere ? [all, mine] : [mine, all];
+  const shown = everywhere ? site : effective(other, site);
   $("css").value = site.css;
-  $("font").value = site.font;
+  $("font").value = shown.font;
   $("advanced").open = Boolean(site.css);
-  $("fine").open = !Object.keys(PRESETS).some((name) => TONES.every((tone) => site[tone] === preset(name)[tone]));
+  $("fine").open = !Object.keys(PRESETS).some((name) => TONES.every((tone) => shown[tone] === preset(name)[tone]));
   $("share-note").textContent = "";
   render();
 };
@@ -110,7 +113,7 @@ const start = async () => {
     });
   }
   $("copy").addEventListener("click", async () => {
-    await navigator.clipboard.writeText(encode(site));
+    await navigator.clipboard.writeText(encode(everywhere ? site : effective(other, site)));
     $("share-note").textContent = "Copied. Paste it to anyone who has Site Restyle.";
   });
   let trusted = "";
@@ -138,7 +141,10 @@ const start = async () => {
   $("reset").addEventListener("click", () => {
     $("css").value = "";
     $("font").value = "";
-    change(normalise({}));
+    site = normalise({});
+    render();
+    save();
+    $("font").value = everywhere ? "" : effective(other, site).font;
   });
   $("pick").addEventListener("click", async () => {
     await chrome.tabs.sendMessage(tab.id, { type: "pick" });

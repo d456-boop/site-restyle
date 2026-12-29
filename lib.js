@@ -12,6 +12,7 @@ globalThis.Restyle ??= (() => {
     warmth: [0, 100, 0],
   };
   const TONES = Object.keys(RANGES);
+  const LOOK = ["dark", "textCase", "font", ...TONES];
   const PRESETS = {
     Normal: {},
     Dim: { brightness: 80, contrast: 95 },
@@ -53,6 +54,7 @@ globalThis.Restyle ??= (() => {
       font: typeof r.font === "string" ? r.font.replace(/["'\\{};<>]/g, "").trim().slice(0, 80) : "",
       zaps: Array.isArray(r.zaps) ? [...new Set(r.zaps.filter((z) => typeof z === "string" && z && !/[{}]|\/\*/.test(z)))] : [],
       css: typeof r.css === "string" ? r.css : "",
+      own: Array.isArray(r.own) ? LOOK.filter((name) => r.own.includes(name)) : [],
     };
     for (const name of Object.keys(RANGES)) out[name] = number(r[name] ?? null, RANGES[name]);
     return out;
@@ -60,14 +62,42 @@ globalThis.Restyle ??= (() => {
 
   const isDefault = (raw) => JSON.stringify(normalise(raw)) === JSON.stringify(normalise({}));
 
+  const inherits = (site, name) => site[name] === normalise({})[name] && !site.own.includes(name);
+
+  const effective = (everywhere, own) => {
+    const all = normalise(everywhere);
+    const site = normalise(own);
+    if (!all.enabled) return site;
+    return { ...site, ...Object.fromEntries(LOOK.filter((name) => inherits(site, name)).map((name) => [name, all[name]])) };
+  };
+
+  const inherited = (everywhere, own) => {
+    const all = normalise(everywhere);
+    const site = normalise(own);
+    if (!all.enabled) return normalise({});
+    return normalise({ css: all.css, ...Object.fromEntries(LOOK.filter((name) => inherits(site, name)).map((name) => [name, all[name]])) });
+  };
+
+  const choose = (everywhere, own, patch) => {
+    const all = normalise(everywhere);
+    const blank = normalise({});
+    const site = { ...own, ...patch };
+    const kept = new Set(own.own);
+    for (const name of LOOK) {
+      if (!(name in patch)) continue;
+      if (all.enabled && patch[name] === blank[name] && all[name] !== blank[name]) kept.add(name);
+      else kept.delete(name);
+    }
+    return { ...site, own: [...kept] };
+  };
+
   const combine = (everywhere, own) => {
     const all = normalise(everywhere);
     const site = normalise(own);
     const blank = normalise({});
     if (!site.enabled) return { ...blank, enabled: false };
     if (!all.enabled) return site;
-    const out = { ...site };
-    for (const name of ["dark", "textCase", "font", ...TONES]) if (site[name] === blank[name]) out[name] = all[name];
+    const out = effective(all, site);
     out.css = [all.css, site.css].filter(Boolean).join("\n");
     return out;
   };
@@ -75,7 +105,7 @@ globalThis.Restyle ??= (() => {
   const preset = (name) => Object.fromEntries(TONES.map((tone) => [tone, PRESETS[name][tone] ?? RANGES[tone][2]]));
 
   const encode = (raw) => {
-    const { enabled, subdomains, ...look } = normalise(raw);
+    const { enabled, subdomains, own, ...look } = normalise(raw);
     const blank = normalise({});
     const kept = Object.fromEntries(Object.entries(look).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(blank[k])));
     const bytes = new TextEncoder().encode(JSON.stringify(kept));
@@ -103,6 +133,7 @@ globalThis.Restyle ??= (() => {
     if (s.textCase !== "none") parts.push(s.textCase);
     if (s.zaps.length) parts.push(`${s.zaps.length} hidden`);
     if (s.css) parts.push("custom CSS");
+    if (s.own.length) parts.push("skips some All sites styles");
     return parts.join(", ") || "No changes";
   };
 
@@ -141,5 +172,5 @@ globalThis.Restyle ??= (() => {
     return rules.join("\n");
   };
 
-  return { PREFIX, ALL, RANGES, TONES, PRESETS, combine, preset, encode, decode, describe, siteKey, candidates, pick, normalise, isDefault, buildCss };
+  return { PREFIX, ALL, RANGES, TONES, PRESETS, combine, effective, inherited, choose, preset, encode, decode, describe, siteKey, candidates, pick, normalise, isDefault, buildCss };
 })();

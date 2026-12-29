@@ -16,12 +16,12 @@
   "commands": {
     "_execute_action": {
       "suggested_key": {
-        "default": "Alt+Shift+R"
+        "default": "Alt+Shift+M"
       }
     },
     "toggle-site": {
       "suggested_key": {
-        "default": "Alt+Shift+P"
+        "default": "Alt+Shift+U"
       },
       "description": "Pause or resume Site Restyle on this site"
     }

@@ -7,7 +7,7 @@ Change how any website looks. It works in Ardia, Chrome and other Chromium brows
 1. Unzip this folder somewhere permanent. The browser reads it from there each time it starts.
 2. In Ardia, open Settings, find Chrome extensions and choose **Load Unpacked Extension…**. In Chrome, open `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**.
 3. Choose the `site-restyle` folder.
-4. Open a website and click the Site Restyle icon, or press Alt+Shift+R.
+4. Open a website and click the Site Restyle icon, or press Alt+Shift+M.
 
 To update, unzip the new version over the same folder and click the reload button on the extension. Your settings stay.
 
@@ -21,7 +21,7 @@ To update, unzip the new version over the same folder and click the reload butto
 - **All sites:** one style for everything. A site's own settings win, and switching a site off stops both.
 - **Share this look:** copy a code and paste it on another computer. Codes with custom CSS ask first.
 - **Manage page:** every site you've changed, with on/off, remove, backup and restore.
-- **Shortcuts:** Alt+Shift+R opens the panel. Alt+Shift+P pauses or resumes the current site.
+- **Shortcuts:** Alt+Shift+M opens the panel. Alt+Shift+U pauses or resumes the current site.
 
 ## Design
 
